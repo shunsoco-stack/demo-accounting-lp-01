@@ -1,0 +1,356 @@
+{
+  "status": "passed",
+  "checks": {
+    "Analytics root layout": {
+      "status": "passed"
+    },
+    "Chromium launch": {
+      "status": "passed",
+      "version": "153.0.8010.12"
+    },
+    "Chromium 390 Japanese JPY, inquiry, and independent preferences": {
+      "status": "passed"
+    },
+    "Chromium 390 English USD and inquiry": {
+      "status": "passed"
+    },
+    "Chromium 1280 Japanese JPY and curtain keyboard access": {
+      "status": "passed"
+    },
+    "Chromium 1280 English USD and short viewport fallback": {
+      "status": "passed"
+    },
+    "Chromium 390 reduced motion": {
+      "status": "passed"
+    },
+    "Chromium 1280 reduced motion": {
+      "status": "passed"
+    },
+    "Chromium runtime reduced motion and marquee visibility": {
+      "status": "passed"
+    },
+    "Chromium JavaScript disabled and desktop footer fallback": {
+      "status": "passed"
+    },
+    "WebKit launch": {
+      "status": "passed",
+      "version": "26.4"
+    },
+    "WebKit 390 Japanese JPY and inquiry": {
+      "status": "passed"
+    },
+    "WebKit 1280 English USD": {
+      "status": "passed"
+    },
+    "WebKit 390 reduced motion": {
+      "status": "passed"
+    },
+    "WebKit 1280 reduced motion": {
+      "status": "passed"
+    }
+  },
+  "errorCounts": {
+    "checkFailures": 0,
+    "console": 0,
+    "page": 0,
+    "resources": 0,
+    "externalRequests": 0,
+    "formSubmissionRequests": 0,
+    "horizontalOverflow": 0
+  },
+  "screenshots": [
+    "390-ja-jpy-hero.png",
+    "390-ja-jpy-marquee.png",
+    "390-ja-jpy-menu.png",
+    "390-ja-jpy-flow.png",
+    "390-ja-jpy-access.png",
+    "390-ja-jpy-demo.png",
+    "390-ja-jpy-footer.png",
+    "390-ja-jpy-inquiry.png",
+    "390-ja-jpy-submitted.png",
+    "390-en-jpy-language-switch.png",
+    "390-ja-usd-currency-switch.png",
+    "390-en-usd-hero.png",
+    "390-en-usd-menu.png",
+    "390-en-usd-inquiry.png",
+    "390-en-usd-submitted.png",
+    "1280-ja-jpy-hero.png",
+    "1280-ja-jpy-menu.png",
+    "1280-ja-jpy-inquiry.png",
+    "1280-ja-curtain-footer.png",
+    "1280-en-usd-hero.png",
+    "1280-en-usd-menu.png",
+    "390-ja-hero-reduced-motion.png",
+    "390-ja-marquee-reduced-motion.png",
+    "390-ja-footer-reduced-motion.png",
+    "1280-ja-hero-reduced-motion.png",
+    "1280-ja-marquee-reduced-motion.png",
+    "1280-ja-footer-reduced-motion.png",
+    "webkit-390-ja-jpy-hero.png",
+    "webkit-390-ja-jpy-menu.png",
+    "webkit-390-ja-jpy-inquiry.png",
+    "webkit-390-ja-jpy-submitted.png",
+    "webkit-1280-en-usd-hero.png",
+    "webkit-1280-en-usd-menu.png",
+    "webkit-390-ja-hero-reduced-motion.png",
+    "webkit-1280-ja-hero-reduced-motion.png"
+  ],
+  "formSubmissionRequests": [
+    {
+      "context": "390-ja-jpy",
+      "requests": []
+    },
+    {
+      "context": "390-en-usd",
+      "requests": []
+    },
+    {
+      "context": "webkit-390-ja-jpy",
+      "requests": []
+    }
+  ],
+  "viewportGeometry": [
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "en",
+      "currency": "JPY",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "ja",
+      "currency": "USD",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "en",
+      "currency": "USD",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "en",
+      "currency": "USD",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "en",
+      "currency": "USD",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 1280,
+      "viewport": 1280
+    },
+    {
+      "language": "en",
+      "currency": "USD",
+      "content": 1280,
+      "viewport": 1280
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 1280,
+      "viewport": 1280
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 1280,
+      "viewport": 1280
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "en",
+      "currency": "USD",
+      "content": 1280,
+      "viewport": 1280
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 390,
+      "viewport": 390
+    },
+    {
+      "language": "ja",
+      "currency": "JPY",
+      "content": 1280,
+      "viewport": 1280
+    }
+  ],
+  "backgroundMotion": [
+    {
+      "context": "chromium-390-ja",
+      "width": 390,
+      "motion": "running"
+    },
+    {
+      "context": "chromium-1280-ja",
+      "width": 1280,
+      "motion": "running"
+    },
+    {
+      "context": "chromium-390-reduced",
+      "width": 390,
+      "motion": "static"
+    },
+    {
+      "context": "chromium-1280-reduced",
+      "width": 1280,
+      "motion": "static"
+    },
+    {
+      "context": "chromium-offscreen",
+      "width": 1280,
+      "motion": "paused"
+    },
+    {
+      "context": "chromium-before-runtime-reduce",
+      "width": 1280,
+      "motion": "running"
+    },
+    {
+      "context": "chromium-runtime-reduced",
+      "width": 1280,
+      "motion": "static"
+    },
+    {
+      "context": "chromium-runtime-resumed",
+      "width": 1280,
+      "motion": "running"
+    },
+    {
+      "context": "chromium-js-disabled",
+      "width": 1280,
+      "motion": "static"
+    },
+    {
+      "context": "webkit-390-ja",
+      "width": 390,
+      "motion": "running"
+    },
+    {
+      "context": "webkit-1280-en",
+      "width": 1280,
+      "motion": "running"
+    },
+    {
+      "context": "webkit-390-reduced",
+      "width": 390,
+      "motion": "static"
+    },
+    {
+      "context": "webkit-1280-reduced",
+      "width": 1280,
+      "motion": "static"
+    }
+  ],
+  "glassSurfaces": [
+    {
+      "context": "chromium-390-ja",
+      "selector": ".hero-facts",
+      "count": 1,
+      "blur": false
+    },
+    {
+      "context": "chromium-390-ja",
+      "selector": ".service-card",
+      "count": 6,
+      "blur": false
+    },
+    {
+      "context": "chromium-390-ja",
+      "selector": ".consultation-form",
+      "count": 1,
+      "blur": false
+    },
+    {
+      "context": "chromium-1280-ja",
+      "selector": ".hero-facts",
+      "count": 1,
+      "blur": true
+    },
+    {
+      "context": "chromium-1280-ja",
+      "selector": ".service-card",
+      "count": 6,
+      "blur": true
+    },
+    {
+      "context": "chromium-1280-ja",
+      "selector": ".consultation-form",
+      "count": 1,
+      "blur": true
+    },
+    {
+      "context": "webkit-390-ja",
+      "selector": ".hero-facts",
+      "count": 1,
+      "blur": false
+    },
+    {
+      "context": "webkit-390-ja",
+      "selector": ".service-card",
+      "count": 6,
+      "blur": false
+    },
+    {
+      "context": "webkit-390-ja",
+      "selector": ".consultation-form",
+      "count": 1,
+      "blur": false
+    },
+    {
+      "context": "webkit-1280-en",
+      "selector": ".hero-facts",
+      "count": 1,
+      "blur": true
+    },
+    {
+      "context": "webkit-1280-en",
+      "selector": ".service-card",
+      "count": 6,
+      "blur": true
+    },
+    {
+      "context": "webkit-1280-en",
+      "selector": ".consultation-form",
+      "count": 1,
+      "blur": true
+    }
+  ],
+  "analytics": {
+    "localScriptStub": "/_vercel/insights/script.js",
+    "interceptedLoads": 12
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedResources": [],
+  "blockedExternalRequests": [],
+  "cleanupFallbacks": [],
+  "lowestFreeMemoryBytes": 3724230656,
+  "port": 56197
+}
