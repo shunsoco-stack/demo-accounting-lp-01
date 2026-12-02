@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ミルラ・帳合
 
-## Getting Started
+個人事業主・小規模事業者向けの、架空の会計・簿記相談事務所のデモLPです。対応業務、税込料金の目安、初回相談の流れを日英で表示します。フォームは送信を模擬し、入力内容の送信や相談日程の確定は行いません。
 
-First, run the development server:
+## ローカル実行
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+このフォルダ内で実行します。Node.js 24 と npm 11 を使用します。
+
+```sh
+npm install
+npm run dev -- --port 3017
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで http://localhost:3017 を開きます。言語と通貨の切り替えは別々に選べます。初回表示はブラウザの言語に従い、再訪時は保存した設定を優先します。換算には2026年11月25日の参考レート、1米ドル＝159円を使用します。ドル建ての業務料金と月額システム費用は1ドル単位、初期システム費用は概算として5ドル単位に丸めています。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 検証
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+作業前に `C:\Users\kj\codex-runner.lock` を確認し、記載された他のプロセスが終了してから実行します。ビルドとブラウザ検証は直列で行い、空きメモリが0.6 GBを下回った場合は中断します。
 
-## Learn More
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+node .codex-review/browser.mjs
+```
 
-To learn more about Next.js, take a look at the following resources:
+ブラウザ検証は未使用のループバックポートで本番サーバーを起動し、Chromium、WebKitの順に確認します。実行には導入済みのPlaywrightが必要です。配置が既定と異なる場合は `PLAYWRIGHT_MODULE` にモジュールのパスを指定します。メモリの都合でChromiumのみに絞る場合は `PLAYWRIGHT_BROWSER=chromium` を指定します。画像は `.codex-review/shots/`、結果は `.codex-review/verify.json` に保存します。ローカル検証ではAnalyticsスクリプトへのリクエストをブラウザ内で代替し、フォームの通信を検査します。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 公開前
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 新規Vercelプロジェクトは、金城さんのOKを得てから作成します。現在は公開を想定せず、ページのrobotsメタデータに `noindex` と `nofollow` を設定しています。
+- Vercel Web Analyticsの無料枠を使う場合は、プロジェクト作成後にVercelダッシュボードでWeb Analyticsを有効化します。LPには `@vercel/analytics/next` を組み込み済みです。
+- このリポジトリはOneDrive配下にあります。OneDriveは停止中のため同期されず、バックアップはローカルGitのみです。
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+制作　きんじょー
