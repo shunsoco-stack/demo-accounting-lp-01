@@ -13,8 +13,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const reviewDirectory = join(root, ".codex-review");
 const shotsDirectory = join(reviewDirectory, "shots");
 const require = createRequire(import.meta.url);
-const playwrightModule = process.env.PLAYWRIGHT_MODULE
-  ?? join(homedir(), ".agents", "skills", "imessage-video-ad", "node_modules", "playwright");
+const playwrightModule = process.env.PLAYWRIGHT_MODULE ?? "";
 const analyticsPath = "/_vercel/insights/script.js";
 const mobileViewport = { width: 390, height: 844 };
 const desktopViewport = { width: 1280, height: 900 };
