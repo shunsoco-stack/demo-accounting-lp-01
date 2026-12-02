@@ -35,6 +35,8 @@ const results = {
   screenshots: [],
   formSubmissionRequests: [],
   viewportGeometry: [],
+  backgroundMotion: [],
+  glassSurfaces: [],
   analytics: {
     localScriptStub: analyticsPath,
     interceptedLoads: 0,
@@ -84,6 +86,7 @@ async function startServer() {
     if (error) reject(error);
     else resolve();
   }));
+  assert.ok(![8080, 9099, 5001, 5173, 5188].includes(port), `Reserved port: ${port}`);
   origin = `http://127.0.0.1:${port}`;
   results.port = port;
   server = spawn(process.execPath, [
@@ -187,7 +190,7 @@ async function settle(page) {
   });
 }
 
-async function capture(page, filename, selector) {
+async function capture(page, filename, selector, animations = "disabled") {
   checkMemory();
   const path = join(shotsDirectory, filename);
   if (selector) {
@@ -204,10 +207,10 @@ async function capture(page, filename, selector) {
       const y = Math.max(0, Math.floor(rect.top + window.scrollY));
       return { x: 0, y, width, height: Math.max(1, Math.ceil(rect.bottom + window.scrollY) - y) };
     }, page.viewportSize().width);
-    await page.screenshot({ path, fullPage: true, clip, animations: "disabled" });
+    await page.screenshot({ path, fullPage: true, clip, animations });
   } else {
     await settle(page);
-    await page.screenshot({ path, animations: "disabled" });
+    await page.screenshot({ path, animations });
   }
   results.screenshots.push(filename);
 }
@@ -240,6 +243,59 @@ async function checkPageStructure(page, lang) {
   const robots = await page.locator('meta[name="robots"]').getAttribute("content");
   assert.match(robots, /\bnoindex\b/);
   assert.match(robots, /\bnofollow\b/);
+}
+
+async function checkFluidBackground(page, context, motion) {
+  const fluid = page.locator(".hero-fluid");
+  assert.equal(await fluid.getAttribute("aria-hidden"), "true");
+  await page.waitForFunction((expected) => {
+    const element = document.querySelector(".hero-fluid");
+    if (!element) return false;
+    const style = getComputedStyle(element);
+    return expected === "static"
+      ? style.animationName === "none" && element.getAnimations().length === 0
+      : style.animationName !== "none" && style.animationPlayState === expected;
+  }, motion);
+  const style = await fluid.evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return {
+      backgroundImage: computed.backgroundImage,
+      opacity: Number(computed.opacity),
+      pointerEvents: computed.pointerEvents,
+      transform: computed.transform,
+    };
+  });
+  assert.match(style.backgroundImage, /gradient\(/);
+  assert.ok(style.opacity > 0);
+  assert.equal(style.pointerEvents, "none");
+  if (motion === "running") {
+    await page.waitForFunction((previous) => (
+      getComputedStyle(document.querySelector(".hero-fluid")).transform !== previous
+    ), style.transform);
+  }
+  results.backgroundMotion.push({ context, width: page.viewportSize().width, motion });
+}
+
+async function checkGlassSurfaces(page, context) {
+  for (const selector of [".hero-facts", ".service-card", ".consultation-form"]) {
+    const surfaces = await page.locator(selector).evaluateAll((elements) => elements.map((element) => {
+      const style = getComputedStyle(element);
+      const filter = style.getPropertyValue("backdrop-filter") || style.getPropertyValue("-webkit-backdrop-filter");
+      return {
+        glass: element.classList.contains("paper-glass"),
+        surface: style.backgroundImage !== "none" || style.backgroundColor !== "rgba(0, 0, 0, 0)",
+        blur: filter.includes("blur("),
+      };
+    }));
+    assert.ok(surfaces.length > 0 && surfaces.every(({ glass, surface }) => glass && surface), selector);
+    const blur = surfaces.every((surface) => surface.blur);
+    if (page.viewportSize().width === desktopViewport.width) assert.ok(blur, `${selector} desktop glass blur`);
+    results.glassSurfaces.push({ context, selector, count: surfaces.length, blur });
+  }
+}
+
+async function captureAnimatedHero(page, filename) {
+  await capture(page, filename, undefined, "allow");
 }
 
 function currencyButton(page, currency) {
@@ -386,13 +442,14 @@ async function checkCurtainEnd(page) {
   await page.waitForFunction(() => location.hash === "#top");
 }
 
-async function checkReducedMotion(page) {
+async function checkReducedMotion(page, context) {
   assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
   await checkCurtain(page, false);
   await page.waitForFunction(() => (
     document.querySelector(".marquee")?.getAttribute("data-motion") !== "on"
     && document.getAnimations().every(({ playState }) => playState !== "running")
   ));
+  await checkFluidBackground(page, context, "static");
 }
 
 async function testChromium(browser) {
@@ -400,7 +457,9 @@ async function testChromium(browser) {
     await checkPageStructure(page, "ja");
     await checkCurrency(page, "JPY");
     await checkCurtain(page, false);
-    await capture(page, "390-ja-jpy-hero.png");
+    await checkFluidBackground(page, "chromium-390-ja", "running");
+    await checkGlassSurfaces(page, "chromium-390-ja");
+    await captureAnimatedHero(page, "390-ja-jpy-hero.png");
     for (const name of ["marquee", "menu", "flow", "access", "demo", "footer"]) {
       await capture(page, `390-ja-jpy-${name}.png`, sections[name]);
     }
@@ -411,7 +470,7 @@ async function testChromium(browser) {
   await check("Chromium 390 English USD and inquiry", () => withPage(browser, "chromium-390-en", { locale: "en-US" }, async (page) => {
     await checkPageStructure(page, "en");
     await checkCurrency(page, "USD");
-    await capture(page, "390-en-usd-hero.png");
+    await captureAnimatedHero(page, "390-en-usd-hero.png");
     await capture(page, "390-en-usd-menu.png", sections.menu);
     await checkInquiry(page, "en", "USD", "390-en-usd");
   }));
@@ -422,7 +481,9 @@ async function testChromium(browser) {
     await checkCurrency(page, "JPY");
     await checkCurtain(page, true);
     assert.ok(await page.locator('header a[href="#contact"]').first().isVisible());
-    await capture(page, "1280-ja-jpy-hero.png");
+    await checkFluidBackground(page, "chromium-1280-ja", "running");
+    await checkGlassSurfaces(page, "chromium-1280-ja");
+    await captureAnimatedHero(page, "1280-ja-jpy-hero.png");
     await capture(page, "1280-ja-jpy-menu.png", sections.menu);
     await selectBookkeeping(page, "JPY");
     await capture(page, "1280-ja-jpy-inquiry.png", sections.inquiry);
@@ -434,7 +495,7 @@ async function testChromium(browser) {
   }, async (page) => {
     await checkPageStructure(page, "en");
     await checkCurrency(page, "USD");
-    await capture(page, "1280-en-usd-hero.png");
+    await captureAnimatedHero(page, "1280-en-usd-hero.png");
     await capture(page, "1280-en-usd-menu.png", sections.menu);
     await page.setViewportSize({ width: 1280, height: 639 });
     await checkCurtain(page, false);
@@ -445,7 +506,7 @@ async function testChromium(browser) {
       reducedMotion: "reduce",
     }, async (page) => {
       await checkPageStructure(page, "ja");
-      await checkReducedMotion(page);
+      await checkReducedMotion(page, `chromium-${viewport.width}-reduced`);
       await capture(page, `${viewport.width}-ja-hero-reduced-motion.png`);
       await capture(page, `${viewport.width}-ja-marquee-reduced-motion.png`, sections.marquee);
       await capture(page, `${viewport.width}-ja-footer-reduced-motion.png`, sections.footer);
@@ -474,11 +535,14 @@ async function testChromium(browser) {
       document.querySelector(".marquee")?.getAttribute("data-motion") !== "on"
       && document.querySelector(".hero")?.getAttribute("data-motion") !== "on"
     ));
-    await marquee.scrollIntoViewIfNeeded();
+    await checkFluidBackground(page, "chromium-offscreen", "paused");
+    await goToEdge(page, "start");
+    await checkFluidBackground(page, "chromium-before-runtime-reduce", "running");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await checkReducedMotion(page);
+    await checkReducedMotion(page, "chromium-runtime-reduced");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await checkCurtain(page, true);
+    await checkFluidBackground(page, "chromium-runtime-resumed", "running");
   }));
   await check("Chromium JavaScript disabled and desktop footer fallback", () => withPage(browser, "chromium-js-disabled", {
     javaScriptEnabled: false,
@@ -488,6 +552,7 @@ async function testChromium(browser) {
     await checkPageStructure(page, "ja");
     assert.equal(await page.locator(`${sections.inquiry} button[type=submit]`).isDisabled(), true);
     await checkCurtain(page, false);
+    await checkFluidBackground(page, "chromium-js-disabled", "static");
     for (const selector of Object.values(sections)) {
       const section = page.locator(selector);
       assert.ok(await section.isVisible(), selector);
@@ -504,7 +569,10 @@ async function testWebkit(browser) {
   }, async (page) => {
     await checkPageStructure(page, "ja");
     await checkCurrency(page, "JPY");
-    await capture(page, "webkit-390-ja-jpy-hero.png");
+    await checkFluidBackground(page, "webkit-390-ja", "running");
+    await checkGlassSurfaces(page, "webkit-390-ja");
+    await captureAnimatedHero(page, "webkit-390-ja-jpy-hero.png");
+    await capture(page, "webkit-390-ja-jpy-menu.png", sections.menu);
     await checkInquiry(page, "ja", "JPY", "webkit-390-ja-jpy");
   }));
   await check("WebKit 1280 English USD", () => withPage(browser, "webkit-1280-en", {
@@ -514,8 +582,24 @@ async function testWebkit(browser) {
     await checkPageStructure(page, "en");
     await checkCurrency(page, "USD");
     await checkCurtain(page, true);
-    await capture(page, "webkit-1280-en-usd-hero.png");
+    await checkFluidBackground(page, "webkit-1280-en", "running");
+    await checkGlassSurfaces(page, "webkit-1280-en");
+    await captureAnimatedHero(page, "webkit-1280-en-usd-hero.png");
+    await capture(page, "webkit-1280-en-usd-menu.png", sections.menu);
   }));
+  for (const viewport of [mobileViewport, desktopViewport]) {
+    const context = `webkit-${viewport.width}-reduced`;
+    await check(`WebKit ${viewport.width} reduced motion`, () => withPage(browser, context, {
+      viewport,
+      isMobile: viewport === mobileViewport,
+      hasTouch: viewport === mobileViewport,
+      reducedMotion: "reduce",
+    }, async (page) => {
+      await checkPageStructure(page, "ja");
+      await checkReducedMotion(page, context);
+      await capture(page, `webkit-${viewport.width}-ja-hero-reduced-motion.png`);
+    }));
+  }
 }
 
 async function chromiumExecutable(type) {
@@ -562,6 +646,7 @@ async function writeResults() {
     resources: results.failedResources.length,
     externalRequests: results.blockedExternalRequests.length,
     formSubmissionRequests: results.formSubmissionRequests.flatMap(({ requests }) => requests).length,
+    horizontalOverflow: results.viewportGeometry.filter(({ content, viewport }) => content > viewport).length,
   };
   if (Object.values(results.errorCounts).every((count) => count === 0)) results.status = "passed";
   const summary = JSON.stringify(results, null, 2);

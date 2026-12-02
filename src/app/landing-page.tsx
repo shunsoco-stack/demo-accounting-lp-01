@@ -233,6 +233,7 @@ export function LandingPage() {
       <div className="page-curtain">
         <main id="main-content" tabIndex={-1}>
           <section className="hero" id="top" aria-labelledby="hero-title">
+            <div className="hero-fluid" aria-hidden="true" />
             <div className="shell hero-layout">
               <div className="hero-copy">
                 <p className="hero-office">{text.brand}</p>
@@ -247,7 +248,7 @@ export function LandingPage() {
               <div className="hero-visual">
                 <Contours />
                 <LedgerArt />
-                <dl className="hero-facts">
+                <dl className="hero-facts paper-glass">
                   {headlineServices.map((service, index) => (
                     <div key={service.id}>
                       <dt>{text.hero.stats[index]}</dt>
@@ -280,7 +281,7 @@ export function LandingPage() {
                 {services.map((service) => {
                   const item = text.menu.items[service.id];
                   return (
-                    <article className="service-card" key={service.id}>
+                    <article className="service-card paper-glass" key={service.id}>
                       <p className="service-detail">{item.detail}</p>
                       <h3>{item.title}</h3>
                       <p className="service-description">{item.description}</p>
@@ -317,7 +318,7 @@ export function LandingPage() {
                 <h2 id="contact-title" ref={contactHeading} tabIndex={-1}>{text.form.title}</h2>
                 <p>{text.form.description}</p>
               </div>
-              <form className="consultation-form" noValidate onSubmit={submitInquiry}>
+              <form className="consultation-form paper-glass" noValidate onSubmit={submitInquiry}>
                 {chosenService && (
                   <div className="selection-summary" aria-live="polite">
                     <p>{text.form.selected}</p>
